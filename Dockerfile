@@ -1,15 +1,18 @@
-FROM node:22-slim
-
-ENV NODE_ENV=production
+# Etapa 1: dependencias de produccion
+FROM node:22-slim AS deps
 WORKDIR /app
-
-# primero las dependencias, asi Docker reutiliza la capa si no cambian
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
+# Etapa 2: imagen final, sin cache de npm ni herramientas de build
+FROM node:22-slim
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package*.json ./
 COPY src ./src
 
-# carpetas de logs y uploads, con permisos para el usuario sin privilegios
 RUN mkdir -p logs uploads && chown -R node:node /app
 USER node
 

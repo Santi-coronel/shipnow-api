@@ -5,7 +5,8 @@ logs/
 .DS_Store
 npm-debug.log*
 coverage/
-uploads/
+uploads/*
+!uploads/.gitkeep
 uploads-test/
 .env.*
 !.env.example

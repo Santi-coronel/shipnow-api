@@ -1,8 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { expect } from 'chai';
 
-// La config se evalua al importarse, asi que se prueba en un proceso aparte.
-// Las variables vacias evitan que dotenv tome valores de un .env local.
 const loadConfig = (envOverrides) => {
   const result = spawnSync(
     process.execPath,

@@ -23,7 +23,7 @@ const router = Router();
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               status: success
- *               message: Se generaron logs de prueba en los 6 niveles (debug, http, info, warning, error, fatal). Revisa la consola y los archivos de error.
+ *               message: Se generaron logs de prueba en los 6 niveles (debug, http, info, warning, error, fatal). Revisa la consola (en desarrollo) y los archivos logs/combined.log y logs/error.log.
  */
 router.get('/test', loggerController.testLogger);
 

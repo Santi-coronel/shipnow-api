@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-// Solo metadatos: el archivo en si queda en disco, nunca en MongoDB.
 const fileSchema = new mongoose.Schema(
   {
     originalName: { type: String, required: true },

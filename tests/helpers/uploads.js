@@ -7,7 +7,6 @@ export const clearUploads = async () => {
   await fs.rm(config.uploadsDir, { recursive: true, force: true });
 };
 
-// nombres de los archivos que hay hoy en una carpeta de uploads
 export const listUploaded = async (folder) => {
   try {
     return await fs.readdir(path.join(config.uploadsDir, folder));
@@ -30,7 +29,6 @@ export const fileExists = async (relativePath) => {
   }
 };
 
-// archivos de prueba en memoria, no hace falta tener nada en disco
 export const samplePdf = () => ({
   buffer: Buffer.from('%PDF-1.4 archivo de prueba'),
   filename: 'dni-frente.pdf',

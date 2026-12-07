@@ -4,6 +4,7 @@ import { generateMockUsers } from '../../src/mocks/user.mocks.js';
 import { MOCKING_PARAMETERS, PRODUCT_STATUS, USER_ROLES } from '../../src/constants/index.js';
 import { createError, ErrorDictionary, EErrors } from '../../src/utils/errors.js';
 import { errorHandler } from '../../src/middlewares/errorHandler.js';
+import logger from '../../src/utils/logger.js';
 import mocksService from '../../src/services/mocks.service.js';
 
 const fakeRes = () => {
@@ -22,6 +23,13 @@ describe('Unit: constantes', () => {
 
   it('PRODUCT_STATUS tiene available y out_of_stock', () => {
     expect(Object.values(PRODUCT_STATUS)).to.have.members(['available', 'out_of_stock']);
+  });
+});
+
+describe('Unit: logger', () => {
+  it('expone los 6 niveles del enunciado y esta en silencio durante los tests', () => {
+    expect(Object.keys(logger.levels)).to.have.members(['fatal', 'error', 'warning', 'info', 'http', 'debug']);
+    expect(logger.silent).to.equal(true);
   });
 });
 

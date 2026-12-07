@@ -9,7 +9,6 @@ import { routeNotFoundHandle } from './middlewares/routeNotFoundHandle.js';
 
 const INTERNAL_PATHS = /^\/(mocks|logger)/;
 
-// Si los endpoints internos estan apagados, tampoco se muestran en Swagger.
 const buildSpec = (internalEndpoints) => {
   if (internalEndpoints) return swaggerSpec;
   const paths = Object.fromEntries(Object.entries(swaggerSpec.paths).filter(([route]) => !INTERNAL_PATHS.test(route)));

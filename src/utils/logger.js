@@ -1,9 +1,8 @@
 import winston from 'winston';
-import DailyRotateFile from 'winston-daily-rotate-file';
 import config from '../config/index.js';
+import { ENVIRONMENTS } from '../constants/index.js';
 
-// Winston no trae "warning"/"fatal" por default (usa "warn"), asi que
-// definimos niveles custom con la severidad que pide el enunciado.
+// Winston usa "warn"; el enunciado pide "warning" y "fatal"
 const customLevels = {
   levels: {
     fatal: 0,
@@ -36,23 +35,19 @@ const fileFormat = winston.format.combine(
   winston.format.printf(({ timestamp, level, message }) => `${timestamp} [${level}] ${message}`)
 );
 
-const consoleLevel = config.nodeEnv === 'production' ? 'info' : 'debug';
+const fileOptions = { dirname: 'logs', format: fileFormat, maxsize: 5 * 1024 * 1024, maxFiles: 5, tailable: true };
 
-const transports = [
-  new winston.transports.Console({
-    level: consoleLevel,
-    format: consoleFormat,
-  }),
-  // Solo persiste error y fatal (son los niveles 0 y 1 => "error" incluye fatal).
-  new DailyRotateFile({
-    level: 'error',
-    dirname: 'logs',
-    filename: 'error-%DATE%.log',
-    datePattern: 'YYYY-MM-DD',
-    maxFiles: '14d',
-    format: fileFormat,
-  }),
-];
+const transports =
+  config.nodeEnv === ENVIRONMENTS.TEST
+    ? [new winston.transports.Console({ silent: true })]
+    : [
+        new winston.transports.File({ ...fileOptions, filename: 'error.log', level: 'error' }),
+        new winston.transports.File({ ...fileOptions, filename: 'combined.log' }),
+      ];
+
+if (config.nodeEnv === ENVIRONMENTS.DEVELOPMENT) {
+  transports.push(new winston.transports.Console({ format: consoleFormat }));
+}
 
 const logger = winston.createLogger({
   levels: customLevels.levels,

@@ -11,7 +11,7 @@ class LoggerController {
 
     res.json({
       status: 'success',
-      message: 'Se generaron logs de prueba en los 6 niveles (debug, http, info, warning, error, fatal). Revisa la consola y logs/error-*.log',
+      message: 'Se generaron logs de prueba en los 6 niveles (debug, http, info, warning, error, fatal). Revisa la consola (en desarrollo) y los archivos logs/combined.log y logs/error.log',
     });
   }
 }

@@ -4,7 +4,6 @@ import { createApp } from '../../src/app.js';
 import { ErrorDictionary } from '../../src/utils/errors.js';
 import { expectError } from '../helpers/factories.js';
 
-// En produccion mocks y logger no existen y Swagger depende de ENABLE_DOCS.
 describe('Endpoints internos en produccion', () => {
   const productionApp = createApp({ internalEndpoints: false, docs: false });
 

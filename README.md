@@ -4,6 +4,10 @@ API de logística desarrollada con Node.js, Express y MongoDB para gestionar usu
 
 El proyecto utiliza una arquitectura por capas, generación de datos simulados, manejo centralizado de errores, logging con Winston y documentación interactiva con Swagger/OpenAPI.
 
+## Tecnologías
+
+Node.js 20+, Express, MongoDB con Mongoose, Winston (logs), Swagger (swagger-jsdoc y swagger-ui-express), Multer (archivos), Faker (mocks), Mocha, Chai y Supertest (tests) y Docker.
+
 ## Arquitectura
 
 ```text
@@ -473,7 +477,7 @@ Criterio: los mocks escriben datos falsos en la base y el logger de prueba gener
 
 ### Docker
 
-Archivos: `Dockerfile`, `.dockerignore` y `docker-compose.yml`. La imagen usa `node:22-slim`, instala solo las dependencias de producción (`npm ci --omit=dev`), corre con un usuario sin privilegios, expone el puerto **8080** y tiene un `HEALTHCHECK` sobre `/api/health`.
+Archivos: `Dockerfile`, `.dockerignore` y `docker-compose.yml`. El `Dockerfile` es multi-stage: la primera etapa instala solo las dependencias de producción (`npm ci --omit=dev`) y la segunda arma la imagen final con `node:22-slim`, sin caché de npm. Corre con un usuario sin privilegios, expone el puerto **8080** y tiene un `HEALTHCHECK` sobre `/api/health`.
 
 Construir la imagen:
 
@@ -489,7 +493,7 @@ docker run -d --name shipnow-api -p 8080:8080 --env-file .env.production shipnow
 
 Si MongoDB corre en tu máquina y no en Atlas, dentro del contenedor no sirve `localhost`: usá `mongodb://host.docker.internal:27017/shipnow` en `MONGODB_URI`.
 
-Para probar todo junto (API + MongoDB) con un solo comando:
+Para probar todo junto (API + MongoDB) con un solo comando. El compose define un healthcheck en MongoDB y la API usa `depends_on: condition: service_healthy`, así que no arranca hasta que la base responde:
 
 ```bash
 docker compose up --build
@@ -507,8 +511,8 @@ Con eso se puede probar:
 
 ### Logs y uploads
 
-- **Logs:** en producción la consola muestra desde `info`. Los errores (`error` y `fatal`) se guardan en `logs/` con rotación diaria y 14 días de retención. Los tests no escriben logs.
-- **Uploads:** se guardan en `UPLOADS_DIR`. Dentro del contenedor el disco es temporal, así que para no perder los archivos hay que montar un volumen en `/app/uploads` (el compose ya lo hace). Lo mismo con `/app/logs` si se quieren conservar los logs. En un despliegue real convendría un almacenamiento externo; acá solo se guardan metadatos en MongoDB.
+- **Logs:** se escriben en `logs/combined.log` (todos los niveles desde `LOG_LEVEL`) y `logs/error.log` (solo `error` y `fatal`), con rotación por tamaño (5 MB, 5 archivos). La consola solo se usa en desarrollo. Los tests no escriben logs.
+- **Uploads:** la carpeta `uploads/` se versiona vacía (solo `.gitkeep`); el contenido está ignorado por Git. Se guardan en `UPLOADS_DIR`. Dentro del contenedor el disco es temporal, así que para no perder los archivos hay que montar un volumen en `/app/uploads` (el compose ya lo hace). Lo mismo con `/app/logs` si se quieren conservar los logs. En un despliegue real convendría un almacenamiento externo; acá solo se guardan metadatos en MongoDB.
 
 ## Logging
 
@@ -523,9 +527,7 @@ error
 fatal
 ```
 
-En desarrollo se muestran mensajes desde `debug`. En producción se muestran desde `info`.
-
-Los errores se guardan en archivos diarios dentro de `logs/`, con una retención de 14 días. Esa carpeta está excluida de Git.
+En desarrollo se muestran por consola y también se escriben en archivos. En producción y en test no hay salida por consola: en producción todo va a `logs/combined.log` y `logs/error.log`, y en test el logger está en silencio. La carpeta `logs/` está excluida de Git.
 
 ## Estructura principal
 

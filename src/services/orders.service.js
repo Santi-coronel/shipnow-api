@@ -93,8 +93,6 @@ class OrdersService {
     return deletedOrder;
   }
 
-  // Usado por el modulo de mocks: chequea que un pedido no tenga
-  // entrega asociada antes de generarle una.
   async hasDelivery(orderId) {
     const deliveries = await deliveriesRepo.findAll({ order: orderId });
     return deliveries.length > 0;

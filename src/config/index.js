@@ -42,7 +42,6 @@ if (problems.length > 0) {
 
 const isProduction = nodeEnv === ENVIRONMENTS.PRODUCTION;
 
-// Unico lugar que lee process.env; el resto importa este objeto.
 const config = Object.freeze({
   port,
   mongoUri: env.MONGODB_URI,
@@ -50,7 +49,6 @@ const config = Object.freeze({
   logLevel,
   uploadsDir: path.resolve(env.UPLOADS_DIR || 'uploads'),
   publicUrl: env.PUBLIC_URL || `http://localhost:${port}`,
-  // mocks y logger de prueba solo fuera de produccion; Swagger se puede prender con ENABLE_DOCS
   enableInternalEndpoints: !isProduction,
   enableDocs: !isProduction || env.ENABLE_DOCS === 'true',
 });

@@ -22,14 +22,12 @@ export const buildPagination = ({ page, limit }, total) => {
   return { page, limit, total, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 };
 };
 
-// Un filtro de enum solo vale si llega como string y esta en la lista.
 export const pickEnumFilter = (value, allowed, errorEntry) => {
   if (value === undefined) return undefined;
   if (typeof value !== 'string' || !allowed.includes(value)) throw createError(errorEntry);
   return value;
 };
 
-// Los ids tambien tienen que ser string para que no se cuelen operadores de Mongo (?customer[$ne]=x).
 export const pickIdFilter = (value) => {
   if (value === undefined) return undefined;
   if (typeof value !== 'string') throw createError(ErrorDictionary.INVALID_ID);
